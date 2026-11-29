@@ -72,3 +72,4 @@ Why You Always Finish Projects Later Than Expected || planning fallacy || Ever f
 هل تعرف كل هذه الأعلام؟ تحدٍّ من ثلاثة مستويات || game_الأعلام || أي دولة يمثلها هذا العلم؟ || flag:السعودية؛which_flag:رومانيا؛flag:موزمبيق || score_comment
 هل يمكنك معرفة هذه الدولة في 5 ثوانٍ؟ || guess_country || خمن الدولة من الألغاز الثلاثة التالية؟ || أستراليا || comment_guess
 اختبر معلوماتك في الأعلام والعواصم ⏱️ ثماني ثوانٍ لكل سؤال || game_الأعلام والعواصم || ما هي عاصمة البحرين؟ || capital:البحرين؛flag:الفلبين؛which_flag:زيمبابوي || tag_friend
+تحدي الأرقام: هل تحسبها في 5 ثوانٍ؟ || math_riddle || تحدي الحساب الذهني: كم يساوي هذا؟ || الرقم تسعة || subscribe_next
