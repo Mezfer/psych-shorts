@@ -78,3 +78,4 @@ Why You Always Finish Projects Later Than Expected || planning fallacy || Ever f
 اختبر معلوماتك في الأعلام والعواصم ⏱️ ثماني ثوانٍ لكل سؤال || game_الأعلام والعواصم || ما هي عاصمة المكسيك؟ || capital:المكسيك؛flag:النرويج؛flag:أوغندا || subscribe_next
 تحدي العناصر: ما هو المعدن السائل؟ || only_first || تحدي في 5 ثوانٍ: أي معدن سائل دائماً؟ || الزئبق || comment_guess
 ثلاثة أسئلة: سهل ومتوسط وصعب! هل تنجح في الأعلام والعواصم؟ || game_الأعلام والعواصم || ما هي عاصمة السودان؟ || capital:السودان؛capital:صربيا؛which_flag:جزر القمر || tag_friend
+خمن اسم هذا النهر الأفريقي؟ || guess_fact || خمن اسم أعمق نهر في العالم في 5 ثوانٍ؟ || نهر الكونغو || score_comment
