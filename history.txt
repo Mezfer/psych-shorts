@@ -83,3 +83,4 @@ Why You Always Finish Projects Later Than Expected || planning fallacy || Ever f
 اختبر ذكاءك الرياضي في 5 ثوانٍ فقط! || math_riddle || هل تحسب هذا التمرين الذهني في 5 ثوانٍ؟ || الرقم خمسة عشر || tag_friend
 ثلاثة أسئلة: سهل ومتوسط وصعب! هل تنجح في الأعلام والعواصم؟ || game_الأعلام والعواصم || أي دولة يمثلها هذا العلم؟ || flag:إيطاليا؛which_flag:غانا؛capital:الإكوادور || score_comment
 تحدي: هل تعرف موطن الكنغر والصدف؟ || guess_country || هل تستطيع معرفة هذه الدولة في 5 ثوانٍ؟ || أستراليا || subscribe_next
+اختبر معلوماتك في الأعلام ⏱️ ثماني ثوانٍ لكل سؤال || game_الأعلام || أي دولة يمثلها هذا العلم؟ || flag:لبنان؛flag:كينيا؛which_flag:إستونيا || tag_friend
