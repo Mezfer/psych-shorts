@@ -87,3 +87,4 @@ Why You Always Finish Projects Later Than Expected || planning fallacy || Ever f
 تحدي ذكاء: كم الناتج في 5 ثوانٍ؟ || math_riddle || تحدي سريع: هل تجد ناتج العملية الحسابية؟ || الرقم ثمانية || comment_guess
 اختبر معلوماتك في الأعلام والعواصم ⏱️ ثماني ثوانٍ لكل سؤال || game_الأعلام والعواصم || ما هي عاصمة الجزائر؟ || capital:الجزائر؛which_flag:ماليزيا؛capital:أوغندا || score_comment
 هل تعرف حقيقة العسل التاريخية؟ || true_false || خمن في 5 ثوانٍ: هل يفسد العسل؟ || خطأ || subscribe_next
+اختبر معلوماتك في الأعلام والعواصم ⏱️ ثماني ثوانٍ لكل سؤال || game_الأعلام والعواصم || ما هي عاصمة روسيا؟ || capital:روسيا؛flag:سنغافورة؛flag:بابوا غينيا الجديدة || tag_friend
