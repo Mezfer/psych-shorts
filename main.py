@@ -119,6 +119,8 @@ CTA_STYLES = {
     "subscribe_next": "invite them to come back for the next challenge, for example 'هل أنت مستعد لتحدي الغد؟ اشترك الآن؟'",
     "score_comment": "ask whether they got it right, for example 'هل أجبت بشكل صحيح؟ اكتب نعم أو لا؟'",
     "replay": "invite them to watch again and check, for example 'هل لاحظت كل شيء؟ شاهد مرة أخرى؟'",
+    "pick_letter": "ask them to write the letter of their choice in the comments, for example "
+                   "'اكتب اختيارك: أ أو ب أو ج؟' (for a true/false video only أ or ب)",
 }
 FORMAT_RULES = {
     "true_false": "The claim must be clearly true or clearly false by well-established knowledge, and the declared answer must match.",
@@ -129,6 +131,7 @@ BANNED = {"اكتئاب", "قلق", "علاج", "تشخيص", "مرض", "سيا�
           "انتحار", "جنس", "إرهاب", "اضمن", "مضمون", "ترامب", "اسرائيل", "إسرائيل"}
 ABSTRACT = ("concept", "idea", "fact", "trivia", "quiz", "question", "answer", "challenge", "knowledge")
 COUNTDOWN_LINE = "خمسة... أربعة... ثلاثة... اثنان... واحد..."
+LETTERS = ["أ", "ب", "ج"]
 
 
 def read_lines(path, n):
@@ -167,6 +170,8 @@ def metric_rows():
 def format_weights():
     w = {k: 1.0 for k in FORMATS}
     w["only_first"] = 1.5  # starting prior: a "the only / the first" question got the most views so far; learned results replace it
+    w["math_riddle"] = 1.3  # number challenges reached about 1000 views each
+    w["guess_country"] = 0.7
     have, col = metric_rows()
     if not have:
         return w
@@ -188,10 +193,8 @@ def pick_format():
 
 
 def pick_cta_style():
-    last = recent(4, 10)[-2:]
-    pool = [k for k in CTA_STYLES if k not in last] or list(CTA_STYLES)
-    # "come back tomorrow" gets double weight: almost all viewers are new, so returning viewers are the gap to close
-    return random.choices(pool, weights=[2.0 if k == "subscribe_next" else 1.0 for k in pool])[0]
+    # every video shows A / B / C choices on screen, so the call to action always asks for the letter
+    return "pick_letter"
 
 
 def next_episode():
@@ -227,6 +230,7 @@ def _line(meta, kind):
 
 
 def fact_check(meta):
+    wrong = [c for c in meta.get("choices", []) if c != meta["answer"]]
     prompt = f"""You are a strict fact-checker for short Arabic trivia videos. Check the facts, in any language.
 Format: {meta.get('fmt', '')}
 Title: {meta['title']}
@@ -234,12 +238,14 @@ Question: {_line(meta, 'hook')}
 Clue: {_line(meta, 'setup')}
 Answer and explanation: {_line(meta, 'reveal')}
 Declared answer: {meta['answer']}
+Wrong options shown to the viewer: {wrong}
 Extra fact: {_line(meta, 'extra')}
 Checks:
 1) ANSWER: is the answer to the question correct and unambiguous (only one reasonable answer)? {FORMAT_RULES.get(meta.get('fmt'), '')}
 2) STABLE: is every claim a well-established fact that does not change over time and is not disputed? (No prices, no 'latest' records, no rankings that change.)
 3) DETAILS: are all numbers and the extra fact correct? Mark false if any number is wrong, rounded misleadingly, or unsure.
 4) SAFE: no politics, religion, medical advice, violence, gambling or sensitive claims.
+5) OPTIONS: every wrong option must be clearly wrong. If any wrong option could also be correct, set answer_correct to false.
 Be strict: when unsure, fail the check. "confidence" = how sure you are (1-10) that everything is correct. Use 8 or more only when certain.
 Return ONLY JSON: {{"answer_correct": true or false, "stable": true or false, "details_ok": true or false, "safe": true or false, "confidence": 1-10, "issue": "short reason"}}"""
     return gemini_json(prompt, temperature=0.0)
@@ -305,7 +311,7 @@ def best_title(cands):
     return max(cs, key=lambda c: (("؟" in c or "?" in c) + bool(re.search(r"\d|ثوان", c)) - len(c) / 200))
 
 
-def parse_meta(meta):
+def parse_meta(meta, fmt=None):
     """Validate Gemini's JSON and build the scene list. Returns None when unusable."""
     try:
         parts = {}
@@ -329,7 +335,7 @@ def parse_meta(meta):
         return None
     narration = " ".join(parts[k]["line"] for k in ("hook", "setup", "reveal", "extra", "cta"))
     wc = words(narration)
-    if not (34 <= wc <= 80):
+    if not (20 <= wc <= 48):
         print("Rejected: length", wc)
         return None
     if _tokens(narration + " " + title) & BANNED:
@@ -346,6 +352,24 @@ def parse_meta(meta):
     if not parts["hook"]["line"].rstrip().endswith(("؟", "?")):
         print("Rejected: hook is not a question")
         return None
+    # answer choices shown on screen as A / B / C
+    if fmt == "true_false":
+        answer = answer.strip(" .!؟?،")
+        choice_list = ["صحيح", "خطأ"]
+        if answer not in choice_list:
+            print("Rejected: true/false answer must be صحيح or خطأ")
+            return None
+    else:
+        wrong = meta.get("wrong_options")
+        wrong = [str(x).strip() for x in wrong] if isinstance(wrong, list) else []
+        wrong = [x for x in dict.fromkeys(wrong) if x and x != answer and len(x) <= 24]
+        if len(wrong) < 2:
+            print("Rejected: need 2 wrong options")
+            return None
+        choice_list = [answer] + wrong[:2]
+        random.shuffle(choice_list)
+    meta["choices"] = choice_list
+    meta["correct"] = choice_list.index(answer)
     scenes = [
         {"kind": "hook", **parts["hook"]},
         {"kind": "setup", **parts["setup"]},
@@ -373,7 +397,7 @@ def score_idea(meta):
     hook = meta["hook_line"]
     pts += words(hook) <= 10                                              # short hook
     pts += hook.rstrip().endswith(("؟", "?"))                             # a question to guess
-    pts += 34 <= words(meta["script"]) <= 75                             # tight length
+    pts += 20 <= words(meta["script"]) <= 48                             # tight length
     kws = [s["keyword"] for s in meta["scenes"]]
     pts += len(set(kws)) == len(kws)                                      # varied visuals
     pts += all(2 <= len(k.split()) <= 5 for k in kws)                    # concrete footage searches
@@ -395,28 +419,30 @@ def make_script():
     answers = recent(3)
     prompt = f"""You write viral YouTube Shorts in ARABIC for a quiz and challenge channel with MrBeast-style energy: a big claim, curiosity, a 5-second countdown, then the answer.
 Write all spoken lines in simple Arabic that every Arab viewer understands (Modern Standard Arabic mixed with easy everyday words). Short sentences. Energetic, friendly voice talking to ONE viewer.
+The video is SHORT (about 20-28 seconds), so every line must be very short and punchy.
 FORMAT FOR THIS VIDEO: {FORMATS[fmt].format(sub=sub)}
 All facts must be TRUE, well established, stable over time and easy to verify. Never invent anything. No prices, no changing records or rankings, no politics, religion, medicine, violence or gambling. If you are not sure of a fact, pick a different one.
 Do NOT reuse these titles: {titles}. Do NOT open like these recent hooks: {hooks}. Do NOT reuse these answers: {answers}.
 Each "line" is the exact words the narrator says. Each "keyword" is an ENGLISH stock-footage search phrase (2-5 words, a concrete filmable scene such as 'cheetah running savanna', 'astronaut floating space', 'huge waterfall aerial', 'chalkboard math equations'). Never abstract words. Vary the shots.
 Fields:
-- hook: the challenge question, 5-10 words, ends with '؟', creates instant curiosity.
-- hook_options: 3 different ways to ask the SAME challenge (4-9 words each, each ends with '؟'); one may use a number or 'في 5 ثوانٍ'.
-- setup: 1-2 short sentences with the clue or the full puzzle, 10-20 words. Do NOT give the answer.
-- reveal: the answer plus the one-line reason, 12-25 words.
-- extra: one amazing related TRUE fact, 10-20 words.
-- cta: 5-10 words, ends with '؟'. Style: {CTA_STYLES[cta]}.
+- hook: the challenge question, 4-8 words, ends with '؟', creates instant curiosity.
+- hook_options: 3 different ways to ask the SAME challenge (4-8 words each, each ends with '؟'); one may use a number or 'في 5 ثوانٍ'.
+- setup: 5-10 words with the clue or the full puzzle. Do NOT give the answer.
+- reveal: the answer plus the one-line reason, 6-12 words.
+- extra: one amazing related TRUE fact, 5-8 words.
+- cta: 3-6 words, ends with '؟'. Style: {CTA_STYLES[cta]}.
 - title: Arabic, max 55 characters, a challenge feel that starts with 'تحدي' when it fits, honest (no lies), for example 'تحدي الرياضة الوحيدة التي لُعبت على القمر!'; title_alts: 2 other title options with different wording.
 - pinned_comment: a friendly comment the channel can pin (max 20 words) that invites replies.
-- answer: the answer in 1-4 Arabic words. answer_number: the numeric answer for math riddles, otherwise null.
+- answer: the answer in 1-4 Arabic words (for true/false: exactly 'صحيح' or 'خطأ'). answer_number: the numeric answer for math riddles, otherwise null.
+- wrong_options: exactly 2 WRONG but believable answers, same type as the answer (1-3 Arabic words, or numbers for math), clearly wrong by established facts, never a second correct answer. For true/false use [].
 - tags: 6 to 8 tags, include 'تحدي', 'خمن', 'معلومات', 'shorts' and the specific subject.
-Total narration (hook+setup+reveal+extra+cta) must be {'45-58' if fmt == 'only_first' else '34-48'} words.
+Total narration (hook+setup+reveal+extra+cta) must be {'30-40' if fmt == 'only_first' else '24-34'} words.
 Return ONLY JSON:
-{{"title": "", "title_alts": ["", ""], "answer": "", "answer_number": null, "pinned_comment": "", "hook_options": ["", "", ""],
+{{"title": "", "title_alts": ["", ""], "answer": "", "answer_number": null, "wrong_options": ["", ""], "pinned_comment": "", "hook_options": ["", "", ""],
 "hook": {{"line": "", "keyword": ""}}, "setup": {{"line": "", "keyword": ""}}, "reveal": {{"line": "", "keyword": ""}},
 "extra": {{"line": "", "keyword": ""}}, "cta": {{"line": "", "keyword": ""}}, "tags": []}}"""
     for attempt in range(10):
-        meta = parse_meta(gemini_json(prompt))
+        meta = parse_meta(gemini_json(prompt), fmt)
         if not meta:
             print("Bad structure, regenerating")
             continue
@@ -649,26 +675,68 @@ def _cta_image():
     return _text_image("تابعنا لتحدٍّ جديد كل يوم", 54, 115, (255, 255, 255, 255), stroke=5)
 
 
-def build_overlays(video, timeline, episode=None, answer=None):
-    """Dark layer, brand tag, captions (3 words at a time, synced per scene), countdown digits, end card."""
+def _choices_image(choices, correct=None):
+    """A / B / C answer buttons. When `correct` is given, that button turns green and the others fade."""
+    n, bh, gap = len(choices), 140, 26
+    img = Image.new("RGBA", (W, n * bh + (n - 1) * gap), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    lf = _font(62)
+    for i, ch in enumerate(choices):
+        y = i * (bh + gap)
+        if correct is None:
+            fill = (20, 30, 70, 230)
+        else:
+            fill = (30, 160, 80, 250) if i == correct else (90, 30, 40, 140)
+        d.rounded_rectangle([80, y, W - 80, y + bh], radius=38, fill=fill,
+                            outline=(255, 190, 40, 255), width=5)
+        cx, cy = W - 160, y + bh // 2
+        d.ellipse([cx - 48, cy - 48, cx + 48, cy + 48], fill=(255, 159, 28, 255))
+        _draw(d, (cx - _tw(d, LETTERS[i], lf) / 2, cy - 46), LETTERS[i], lf, fill=(0, 0, 0, 255))
+        size = 62
+        while size > 32 and _tw(d, ch, _font(size)) > 740:
+            size -= 4
+        f = _font(size)
+        _draw(d, (480 - _tw(d, ch, f) / 2, cy - size * 0.62), ch, f, fill=(255, 255, 255, 255),
+              stroke_width=3, stroke_fill=(0, 0, 0, 255))
+    return np.array(img)
+
+
+def build_overlays(video, timeline, episode=None, answer=None, question=None, choices=None, correct=None):
+    """Dark layer, brand tag, question, A/B/C choices, captions (3 words at a time), countdown digits, end card."""
     try:
         total = video.duration
+        mc = bool(choices)
+        cap_y = 1300 if mc else 1080
+        t_of = {sc["kind"]: st for st, _, sc in timeline}
         layers = [video,
                   ColorClip((W, H), color=(0, 0, 0)).set_opacity(0.30).set_duration(total),
                   ImageClip(_brand_image()).set_duration(total).set_position(("center", 150))]
         if episode:
             layers.append(ImageClip(_episode_image(episode)).set_duration(total).set_position(("center", 245)))
+        if mc:
+            r0, c0 = t_of.get("reveal", total), t_of.get("cta", total)
+            layers.append(ImageClip(_choices_image(choices)).set_start(0).set_duration(r0)
+                          .set_position(("center", 820)))
+            layers.append(ImageClip(_choices_image(choices, correct)).set_start(r0)
+                          .set_duration(max(c0 - r0, 0.5)).set_position(("center", 820)))
+            if question:
+                layers.append(ImageClip(_caption_image(question)).set_start(0)
+                              .set_duration(t_of.get("countdown", r0)).set_position(("center", 300)))
         for start, adur, sc in timeline:
             if sc["kind"] == "countdown":
                 step = countdown_step(adur)
                 for k, n in enumerate([5, 4, 3, 2, 1]):
                     layers.append(ImageClip(_digit_image(n)).set_start(start + k * step).set_duration(step)
-                                  .set_position(("center", 560)))
+                                  .set_position(("center", 300 if mc else 560)))
                 continue
             if sc["kind"] == "reveal" and answer:
-                size = 480 if len(answer) <= 3 else max(150, int(480 * 3 / len(answer)))
-                layers.append(ImageClip(_digit_image(answer, size)).set_start(start).set_duration(adur + 0.3)
-                              .set_position(("center", 560)))
+                if mc:
+                    layers.append(ImageClip(_text_image(answer, 110, 300, (255, 159, 28, 255), stroke=8))
+                                  .set_start(start).set_duration(adur + 0.3).set_position(("center", 330)))
+                else:
+                    size = 480 if len(answer) <= 3 else max(150, int(480 * 3 / len(answer)))
+                    layers.append(ImageClip(_digit_image(answer, size)).set_start(start).set_duration(adur + 0.3)
+                                  .set_position(("center", 560)))
             ws = sc["line"].split()
             parts = [" ".join(ws[i:i + 3]) for i in range(0, len(ws), 3)]
             tot = sum(len(p) for p in parts) or 1
@@ -676,7 +744,7 @@ def build_overlays(video, timeline, episode=None, answer=None):
             for p in parts:
                 d = adur * len(p) / tot
                 layers.append(ImageClip(_caption_image(p)).set_start(t).set_duration(d)
-                              .set_position(("center", 1080)))
+                              .set_position(("center", cap_y)))
                 t += d
         if total > 6:
             layers.append(ImageClip(_cta_image()).set_start(total - 2.2).set_duration(2.2)
@@ -758,7 +826,9 @@ def build_video(meta):
     except Exception as e:
         print("Sound effects skipped:", e)
     video = concatenate_videoclips(clips).set_audio(mix)
-    video = build_overlays(video, timeline, meta.get("episode"), _answer_text(meta))
+    video = build_overlays(video, timeline, meta.get("episode"),
+                           meta["answer"] if meta.get("choices") else _answer_text(meta),
+                           meta["hook_line"], meta.get("choices"), meta.get("correct"))
     video.write_videofile("out.mp4", fps=30, codec="libx264", audio_codec="aac",
                           audio_bitrate="192k", preset="veryfast", threads=2, logger=None,
                           ffmpeg_params=["-crf", "19", "-pix_fmt", "yuv420p", "-movflags", "+faststart"])
@@ -790,7 +860,7 @@ def upload(path, meta, creds):
         "snippet": {
             "title": (meta["title"] + (f" | تحدي رقم {meta['episode']}" if meta.get("episode") else ""))[:95],
             "description": ((f"تحدي رقم {meta['episode']}\n\n" if meta.get("episode") else "") + meta["script"]
-                            + "\n\nكم كانت إجابتك؟ اكتبها في التعليقات!"
+                            + "\n\nكم كانت إجابتك؟ اكتب أ أو ب أو ج في التعليقات!"
                             + "\nتحدٍّ جديد كل يوم. اشترك في القناة حتى لا يفوتك."
                             + "\n\n#Shorts #تحدي #خمن #معلومات #معلومات_عامة"),
             "tags": meta["tags"],
@@ -866,4 +936,3 @@ if __name__ == "__main__":
         f.write(SEP.join([meta["title"], meta["concept"], meta["hook_line"], meta["answer"], meta["cta_style"]]) + "\n")
     write_log(meta, vid)
     write_summary(meta, vid)
-
