@@ -103,3 +103,4 @@ Why You Always Finish Projects Later Than Expected || planning fallacy || Ever f
 تحدي مخترع المصباح الكهربائي: هل تعرفه؟ || guess_fact || تحدي المخترعين: من ابتكر المصباح في 5 ثوانٍ؟ || توماس إديسون || subscribe_next
 ثلاثة أسئلة: سهل ومتوسط وصعب! هل تنجح في العواصم؟ || game_العواصم || ما هي عاصمة الأردن؟ || capital:الأردن؛capital:الصومال؛capital:سلوفاكيا || score_comment
 هل تعرف كم قلباً يمتلك الأخطبوط؟ || true_false || تحدي في 5 ثوانٍ: هل للأخطبوط ثلاثة قلوب؟ || صحيح || pick_letter
+هل تعرف كل هذه الأعلام والعواصم؟ تحدٍّ من ثلاثة مستويات || game_الأعلام والعواصم || أي دولة يمثلها هذا العلم؟ || flag:إسبانيا؛capital:المجر؛flag:أنغولا || subscribe_next
