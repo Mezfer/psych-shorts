@@ -113,3 +113,4 @@ Why You Always Finish Projects Later Than Expected || planning fallacy || Ever f
 هل تستطيع معرفة هذه الدولة في 5 ثوانٍ؟ || guess_country || هل تحزر اسم الدولة من تلميحاتي؟ || اليابان || pick_letter
 اختبر معلوماتك في الأعلام والعواصم ⏱️ ثماني ثوانٍ لكل سؤال || game_الأعلام والعواصم || ما هي عاصمة قطر؟ || capital:قطر؛capital:بنغلاديش؛flag:موزمبيق || subscribe_next
 هل تعرف الحيوان الوحيد الذي لا يرمش؟ || only_first || هل تعرف كائناً لا يرمش في 5 ثوانٍ؟ || السمكة || pick_letter
+ثلاثة أسئلة: سهل ومتوسط وصعب! هل تنجح في الأعلام والعواصم؟ || game_الأعلام والعواصم || ما هي عاصمة الكويت؟ || capital:الكويت؛which_flag:هولندا؛flag:زيمبابوي || tag_friend
