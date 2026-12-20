@@ -116,3 +116,4 @@ Why You Always Finish Projects Later Than Expected || planning fallacy || Ever f
 ثلاثة أسئلة: سهل ومتوسط وصعب! هل تنجح في الأعلام والعواصم؟ || game_الأعلام والعواصم || ما هي عاصمة الكويت؟ || capital:الكويت؛which_flag:هولندا؛flag:زيمبابوي || tag_friend
 تحدي: هل تحزر هذه الدولة في 5 ثوانٍ؟ || guess_country || أي دولة مشهورة بالبيتزا والبرج المائل؟ || إيطاليا || pick_letter
 هل تعرف كل هذه العواصم؟ تحدٍّ من ثلاثة مستويات || game_العواصم || ما هي عاصمة بريطانيا؟ || capital:بريطانيا؛capital:فنلندا؛capital:جامايكا || score_comment
+هل تعرف سر آذان الأرانب؟ || true_false || خمن في 5 ثوانٍ: آذان الأرنب طويلة؟ || صحيح || pick_letter
