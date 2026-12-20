@@ -115,3 +115,4 @@ Why You Always Finish Projects Later Than Expected || planning fallacy || Ever f
 هل تعرف الحيوان الوحيد الذي لا يرمش؟ || only_first || هل تعرف كائناً لا يرمش في 5 ثوانٍ؟ || السمكة || pick_letter
 ثلاثة أسئلة: سهل ومتوسط وصعب! هل تنجح في الأعلام والعواصم؟ || game_الأعلام والعواصم || ما هي عاصمة الكويت؟ || capital:الكويت؛which_flag:هولندا؛flag:زيمبابوي || tag_friend
 تحدي: هل تحزر هذه الدولة في 5 ثوانٍ؟ || guess_country || أي دولة مشهورة بالبيتزا والبرج المائل؟ || إيطاليا || pick_letter
+هل تعرف كل هذه العواصم؟ تحدٍّ من ثلاثة مستويات || game_العواصم || ما هي عاصمة بريطانيا؟ || capital:بريطانيا؛capital:فنلندا؛capital:جامايكا || score_comment
