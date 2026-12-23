@@ -121,3 +121,4 @@ Why You Always Finish Projects Later Than Expected || planning fallacy || Ever f
 اختبر ذكاءك في 5 ثوانٍ! || math_riddle || هل تحل هذه المسألة في 5 ثوانٍ؟ || أربعة || pick_letter
 هل تعرف كل هذه الأعلام؟ تحدٍّ من ثلاثة مستويات || game_الأعلام || أي دولة يمثلها هذا العلم؟ || flag:فرنسا؛flag:جنوب أفريقيا؛which_flag:الإكوادور || score_comment
 هل تعرف هذه الدولة الأوروبية الشهيرة؟ || guess_country || خمن في 5 ثوانٍ: أي دولة هذه؟ || فرنسا || pick_letter
+ثلاثة أسئلة: سهل ومتوسط وصعب! هل تنجح في الأعلام؟ || game_الأعلام || أي دولة يمثلها هذا العلم؟ || flag:المغرب؛flag:التشيك؛which_flag:الإكوادور || tag_friend
