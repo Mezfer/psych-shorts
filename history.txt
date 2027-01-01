@@ -139,3 +139,4 @@ Why You Always Finish Projects Later Than Expected || planning fallacy || Ever f
 ثلاثة أسئلة: سهل ومتوسط وصعب! هل تنجح في الأعلام والعواصم؟ || game_الأعلام والعواصم || ما هي عاصمة اليونان؟ || capital:اليونان؛flag:الفلبين؛capital:بوتان || tag_friend
 هل تعرف أقوى عضلة في جسمك؟ || true_false || تحدي في 5 ثوانٍ: هل اللسان هو الأقوى؟ || خطأ || pick_letter
 هل تعرف كل هذه الأعلام والعواصم؟ تحدٍّ من ثلاثة مستويات || game_الأعلام والعواصم || ما هي عاصمة الكويت؟ || capital:الكويت؛capital:فيتنام؛which_flag:جزر القمر || score_comment
+هل تستطيع تخمين أضخم حيوان بحري؟ || guess_fact || خمن في 5 ثوانٍ: من هو الأضخم؟ || الحوت الأزرق || pick_letter
